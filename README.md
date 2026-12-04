@@ -1,4 +1,4 @@
-## Esports Tournament Handler
+# Esports Tournament Handler
 ----
 Esports Tournament Handler is a C++17 console application for organizers running small solo or team tournaments. Marcin Hoffman built it for Data Structures II.
 Status — Both divisions include a playable five-entrant demo.
@@ -15,13 +15,13 @@ Register entrants → Schedule qualifiers → Record scores → Seed playoffs �
 From the folder containing main.cpp, build with a C++17 compiler. The program uses the C++ standard library.
 
 ----
-# Windows PowerShell with MinGW-w64
+## Windows PowerShell with MinGW-w64
 
 g++ -std=c++17 main.cpp Menu.cpp Participants.cpp MatchFormat.cpp Tournament.cpp TournamentFile.cpp TournamentTools.cpp -o esports.exe
 .\esports.exe practice.txt
 
 
-# Linux, macOS, or WSL with g++
+## Linux, macOS, or WSL with g++
 g++ -std=c++17 *.cpp -o esports
 ./esports practice.txt
 
@@ -77,7 +77,7 @@ MEMBER 103 attaches Delta to the Copper Comets. QUALIFIER 2 identifies the teams
   
 ----
 ## Verification and Testing
-# Ranking Tests
+## Ranking Tests
 Run the ranking tests from the source folder. They check integer limits and confirm that a rejected score leaves the same match available for a retry. A successful run exits silently.
 g++ -std=c++17 tests/RankingRecordTests.cpp Participants.cpp MatchFormat.cpp Tournament.cpp -o ranking-tests
 ./ranking-tests
