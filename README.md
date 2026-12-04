@@ -1,6 +1,6 @@
 # Esports Tournament Handler
-----
-Esports Tournament Handler is a C++17 console application for organizers running small solo or team tournaments. Marcin Hoffman built it for Data Structures II.
+
+Esports Tournament Handler is a C++17 console application for organizers running small solo or team tournaments. 
 Status — Both divisions include a playable five-entrant demo.
 ----
 ## Project Goal
@@ -39,7 +39,8 @@ Start with a fresh practice.txt. Enter 0 to return from any submenu to the main 
 
 ## Application Architecture
 Menu handles input and displays reports. Tournament owns the entrants, matches, schedule, and standings. A match identifies its opponents by ID, so renaming a team also updates the name shown in its match history.
-Data	Where it lives	How the program uses it
+
+## Data	Where it lives	How the program uses it
 Registered entrants	unordered_map<int, OwningPtr<Participant>> participants	The key is a team or solo player ID. The owning pointer keeps that entrant alive. Searching for team 103 retrieves the Copper Comets.
 A team's roster	deque<Player> members inside Team	Adding a member copies the player into an open roster spot or grows a full roster by one. The team earns the standings points.
 Matches and scores	map<int, OwningPtr<Match>> matches	Each match stores its ID, two opponent IDs, a round, and an optional<Result>. An empty result means the match is unplayed. A qualifier with a recorded 0-0 is a draw.
