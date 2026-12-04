@@ -66,9 +66,12 @@ Enter a number and press Enter. Every submenu uses `0` for **Back**. At the main
 - Match input. The organizer chooses qualifier pairings between two different registered entrants. Enter nonnegative whole-number scores in displayed left-right order, such as 3-1. The program scores the front of the queue, and each match accepts one official result.
 
 ## Data	Where it lives	How the program uses it
-Registered entrants	unordered_map<int, OwningPtr<Participant>> participants	The key is a team or solo player ID. The owning pointer keeps that entrant alive. Searching for team 103 retrieves the Copper Comets.
-A team's roster	deque<Player> members inside Team	Adding a member copies the player into an open roster spot or grows a full roster by one. The team earns the standings points.
-Matches and scores	map<int, OwningPtr<Match>> matches	Each match stores its ID, two opponent IDs, a round, and an optional<Result>. An empty result means the match is unplayed. A qualifier with a recorded 0-0 is a draw.
+Registered entrants	unordered_map<int, OwningPtr<Participant>> participants	The key is a team or solo player ID.
+The owning pointer keeps that entrant alive. Searching for team 103 retrieves the Copper Comets.
+A team's roster	deques<Player> members inside Team. 
+Adding a member copies the player into an open roster spot or grows a full roster by one. The team earns the standings points.
+Matches and scores	map<int, OwningPtr<Match>> matches	Each match stores its ID, two opponent IDs, a round, and an optional<Result>. 
+An empty result means the match is unplayed. A qualifier with a recorded 0-0 is a draw.
 Pending schedule	LinkedQueue<int> scheduledMatchIds	Each node holds a match ID. Scheduling adds it to the back. Scoring takes the next ID from the front. Completed matches remain in the map for history.
 Qualifier standings	BinarySearchTree<RankingRecord> rankings	Each entrant holds its own ranking record. The tree keeps a copy ordered by points, then score difference, then entrant ID.
 
