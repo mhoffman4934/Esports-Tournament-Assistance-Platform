@@ -1,0 +1,11 @@
+ESPORTS 2
+TEAM 431 "Units" 4
+MEMBER 431 77 "Oof" "Attacfk"
+MEMBER 431 99 "Dream" "Marksman"
+TEAM 432 "Wizards" 4
+MEMBER 432 12 "Slunff" "Tank"
+MEMBER 432 43 "Rock" "Support"
+QUALIFIER 1 432 431
+SCORE 1 5-0
+# Match 1 [Qualifier] Wizards vs Units | 5-0
+END

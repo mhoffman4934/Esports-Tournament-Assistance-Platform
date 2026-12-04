@@ -1,0 +1,248 @@
+Esports Tournament Handler
+Marcin Hoffman | Data Structures II | C++17
+12/4/2026
+
+
+This console program lets an organizer run a solo or team esports tournament
+from registration through the championship. The organizer chooses the qualifier
+matchups and enters scores. The program keeps the schedule, calculates
+standings, builds the playoff rounds, and saves the event so it can be resumed.
+
+1. Build and start
+
+From the source folder containing main.cpp, run these commands in Bash with
+g++. They build the application and open an event named practice.txt.
+
+    g++ -std=c++17 *.cpp -o esports
+    ./esports practice.txt
+
+On Windows, a build named esports.exe can be launched from PowerShell with
+    .\esports.exe practice.txt
+
+The filename is optional. With no argument, the program uses tournament.txt
+in the working directory. An existing save loads at startup. A new filename
+starts an empty event. Use different filenames to keep different tournaments.
+
+2. A five-team tournament you can try
+
+Start with a new practice.txt. Enter 0 in any submenu to return to the main
+menu. Each step below starts at the main menu unless it says otherwise.
+
+1) Open 9 Demo/Seed, then 2 Seed Team Division. The demo registers five teams
+   with five named players each. Match 1 is already a 2-2 draw between Lantern
+   Foxes and Orbit Owls. Match 2 has Copper Comets on the left and Quartz Kites
+   on the right. Return to the main menu.
+2) Open 6 Reports, then 6 Preview Qualifier Score. Enter 3-1. Copper moves
+   into first place in the preview. Choose 1 Standings in the same submenu to
+   see the official table with match 2 still pending. Return to the main menu.
+3) Open 5 Matches/Playoffs, then 2 Score Next Match. Enter 3-1 to make the
+   score official. Copper earns 3 points and a +2 score difference. Quartz
+   earns 0 points and a -2 difference.
+4) In the same submenu, choose 3 Start Playoffs and enter 5. Copper, Lantern,
+   and Orbit receive opening byes. Prism Lynx plays Quartz Kites for the last
+   semifinal spot. Choose 2 Score Next Match for each of the four playoff
+   games. Entering 2-0 each time gives Copper the championship over Lantern.
+5) Return to the main menu and choose 0 Save and Exit. Relaunch with the same
+   filename. Open 6 Reports, then 5 Playoff Bracket to see the restored final
+   and champion.
+
+3. Entrants, standings, and playoff rules
+
+An entrant is whoever competes for a place in the standings. The first
+registration establishes the division. A solo Player enters under an ID,
+display name, and role. A Team enters under its own ID and name. Its named
+players belong to its roster, and the team earns the points. Entrant IDs must
+be positive and unique. Names and roles use nonblank, single-line text.
+A roster can have unnamed slots. Adding a player to a full roster increases
+its size. A player ID can appear on only one team's roster.
+
+Qualifiers are scheduled manually between two different registered entrants.
+Scores use left-right order, so 3-1 means the first displayed entrant won.
+A win earns 3 points, a draw earns each side 1, and a loss earns 0. Each
+RankingRecord holds the entrant ID, wins, draws, losses, and cumulative score
+difference as integers. Points are calculated as 3 times wins plus draws.
+
+Standings use three comparisons in order. Higher points rank first, then
+higher score difference (total scored minus total conceded), then lower
+entrant ID. In the demo, Lantern and Orbit both have 1 point and a difference
+of 0 after their draw. Lantern's ID of 101 places it ahead of Orbit at 102.
+This last comparison also gives each tied entrant a distinct key in the tree.
+
+Finish or cancel all queued qualifiers before starting playoffs. Choose any
+field size from 2 through the number of registered entrants. The program takes
+that many entrants from the top of the standings and freezes their seed order.
+Starting playoffs closes registration for new entrants and qualifier scheduling.
+The top seeds receive byes when the field falls between powers of two. A bye
+means advancing one round automatically. Each round pairs the highest and
+lowest remaining seeds eligible to play. An upset removes the loser and keeps
+the winners in their original seed order. The last two play the Final.
+
+Playoff games require a winner. A tied score leaves the same match at the
+front of the queue for another entry. Playoff results determine advancement,
+and qualifier standings retain the totals used for seeding.
+
+4. Main menu reference
+
+  1  Register          Add a solo player, a team, or a named player to a team.
+  2  Search/View       Find entrants by ID or part of a name, list entrants
+                       and rosters, or look up a match by ID. Name searches
+                       ignore case and return matches in entrant ID order.
+  3  Update            Rename an entrant, change a solo role, or change a
+                       team's roster size. The entrant keeps the same ID.
+  4  Delete/Cancel     Cancel an unplayed qualifier. Before playoffs, an
+                       entrant can be removed once no match references its ID.
+                       Keeping completed matches preserves their history.
+  5  Matches/Playoffs  Schedule a qualifier, score or view the next match,
+                       or start the playoff bracket.
+  6  Reports           View standings, match history, one entrant's history,
+                       the schedule, the bracket, or a qualifier score preview.
+  7  Files             Save, reload, export a backup, or check the filename,
+                       unsaved changes, and whether primary saving is enabled.
+  8  Performance       Run the benchmarks and write their timings to CSV.
+  9  Demo/Seed         Load the five-entrant solo or team example. Replacing
+                       an event that has entrants requires typing REPLACE.
+  0  Save and Exit     Write the current tournament and close the program.
+
+5. What happens inside the program when you enter a score
+
+Menu reads the two numbers into a Result. Tournament::recordNextResult gets
+the match ID from the front of the schedule, finds that Match, and validates
+the score. A match holds an optional<Result>. An empty result means the match
+is waiting to be played. A recorded 0-0 is a completed qualifier draw.
+Each match takes one official result. Malformed scores or negative numbers
+prompt another entry. The menu catches rule violations and explains the error.
+
+For a qualifier, Tournament finds the two entrants by ID, computes updated
+RankingRecords, and replaces their old entries in the standings tree. A score
+can change a record's position in that tree. The match keeps its Result, and
+its ID leaves the waiting queue. That is how a scored game moves from the
+schedule to history. A preview applies the same ranking calculation to a deep
+copy of the tree. The official standings and queue stay available for play.
+
+For a playoff, Tournament removes the losing seed. After the last game of
+the round, it schedules the next round if multiple seeds remain. When one
+seed remains, its ID identifies the champion.
+
+6. Why the program uses a queue, a tree, and two maps
+
+LinkedQueue<int> answers "Which match is next?" It stores match IDs in
+first-in, first-out order. headPtr points to the first node, tailPtr to the
+last, and each node's nextPtr links it to the following node. enqueue() adds
+at the tail, front() reads the first ID, and pop() removes the head. All three
+take O(1) time. Canceling a particular ID requires scanning up to q queued
+nodes, or O(q). The queue releases its nodes as they are removed.
+
+BinarySearchTree<RankingRecord> answers "Who ranks ahead of whom?" Its rootPtr
+owns the root. Each node owns its child subtrees through leftPtr and rightPtr.
+The tree uses RankingRecord::operator< to place better records first. An
+in-order walk visits the left subtree, current node, then right subtree,
+yielding the full standings in O(n) for n entrants. An explicit stack
+remembers the path back. Inserting or erasing a record costs O(h), where h
+is the tree height. Insertion order can produce a one-sided tree of height n.
+To copy the tree, its copy constructor uses a LinkedQueue of node pointers
+paired as original and copy. It visits one level at a time. The same queue
+template works with both match IDs and pointer pairs.
+
+The participant unordered_map finds an entrant by ID in O(1) time on average.
+The ordered match map finds a match by ID in O(log m) for m stored matches
+and supplies matches in ID order for reports and saving. It owns the full
+match objects, so dropping a queue node after scoring preserves the score.
+Deques hold ordered collections such as a team's players and surviving seeds.
+
+7. Classes, enums, and ownership
+
+Participant is the abstract base for Player and Team. Both share a name and a
+RankingRecord. Player adds a role. Team owns a collection of Player objects.
+EntryKind is an enum with the values Player and Team. The menu uses it, for
+example, to decide whether an edit should ask for a role or a roster size.
+
+Match is the abstract base for PoolPlay, Elimination, and Final. Qualifier
+is another C++ name for PoolPlay. MatchKind labels a match as Qualifier,
+Elimination, or Final. The program uses the label for reports and to choose
+the scoring path. A virtual call to allowsDraw() applies the rule belonging
+to the actual match object. A semifinal uses Elimination with a round number.
+
+Menu owns one Tournament by value. Tournament owns its registered participants
+and matches through OwningPtr<T>, the project's name for std::unique_ptr<T>.
+For example, scheduleQualifier() uses make_unique to create a match and
+std::move to transfer its ownership into the match map. The queue receives
+only its integer ID. Erasing the owning entry releases the match. Virtual
+destructors clean up the actual derived type. When a Tournament is copied,
+clone() gives the copy its own players, teams, and matches.
+
+8. Saving, loading, and backups
+
+The primary save is a readable text file. Version 2 begins with ESPORTS 2
+and ends with END. PLAYER and TEAM register entrants. MEMBER attaches a named
+player to a team. QUALIFIER schedules a matchup, SCORE records its result,
+and PLAYOFFS stores the field size. Lines beginning with "# " in a version 2
+save describe matches for the reader. The loader also accepts ESPORTS 1,
+the earlier format that stored team size without named roster members.
+
+These eight lines form a complete two-team save. Loading it restores one
+finished qualifier and a pending final between Copper and Quartz.
+
+    ESPORTS 2
+    TEAM 103 "Copper Comets" 1
+    MEMBER 103 1011 "Delta" "Flex"
+    TEAM 104 "Quartz Kites" 1
+    QUALIFIER 1 103 104
+    SCORE 1 3-1
+    PLAYOFFS 2
+    END
+
+Saving writes and closes a temporary snapshot beside the destination, then
+renames it into place. Loading replays the records into a fresh Tournament
+using the same registration and scoring rules as the menu. This reconstructs
+the standings, queue, and bracket from the results. The fresh event becomes
+active after the whole file validates.
+
+Files > Load/Reload asks for RELOAD before discarding unsaved edits. If the
+primary file fails to load, the program protects it from being overwritten.
+Files > Export/Backup can still write the in-memory event to a separate file,
+such as practice.txt.backup. You can open that backup by passing its filename
+when launching the program.
+
+9. Where to find each part of the code
+
+Headers (.h) declare the classes and functions. Implementation files (.cpp)
+hold their definitions. Some short functions are defined inside their headers.
+Free functions, such as saveTournament(event, file), take the tournament as
+an argument. A member function such as event.recordNextResult(score) acts on
+the tournament object itself.
+
+  main.cpp                    Selects the save path and starts Menu.
+  Menu.h / Menu.cpp           Prompts, submenus, input checks, and reports.
+                              Its local EndOfInput class signals closed input.
+  Tournament.h / .cpp         Registration, schedules, standings, and brackets.
+  Participants.h / .cpp       Participant, Player, Team, and EntryKind.
+  MatchFormat.h / .cpp        Match types, MatchKind, Result, and RankingRecord.
+                              Stream operators read and print scores.
+  LinkedQueue.h / .tpp        The queue template and its private Node class.
+  BinarySearchTree.h / .tpp   The tree template and its private Node class.
+                              Each template header includes its .tpp so the
+                              compiler sees the definitions for each type.
+  OwningPtr.h                 The single-owner pointer alias.
+  TournamentTools.h           Declares free functions for saving, loading,
+                              making demo events, and running benchmarks.
+  TournamentFile.cpp          Implements the save format, loading, and checks.
+  TournamentTools.cpp         Implements the demo and performance benchmarks.
+  tests/RankingRecordTests.cpp  Checks integer limits and score retries.
+
+10. Performance and correctness
+
+Performance > Run Benchmarks times registration, ID lookup, standings
+traversal, and removal on separate sample tournaments of 128, 512, and 2,048
+entrants. It appends 12 rows to performance.csv beside the primary save.
+elapsed_us measures microseconds for a whole batch. For example, the lookup
+row at size 512 times all 512 lookups together.
+
+RankingRecord uses int totals and checks for overflow before installing a
+score. The test program checks the score-difference boundaries and verifies
+that a rejected score can be retried on the same match. Use these commands
+from the source folder to build and run the tests separately.
+
+    g++ -std=c++17 tests/RankingRecordTests.cpp Participants.cpp MatchFormat.cpp Tournament.cpp -o ranking-tests
+    ./ranking-tests
+
+The tests finish silently when all assertions pass.
