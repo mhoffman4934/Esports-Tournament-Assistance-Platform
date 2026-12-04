@@ -13,23 +13,6 @@ Proper match handling through LinkedQueue should allow the user to manipulate br
 Automatic seeding 
 Register entrants → Schedule qualifiers → Record scores → Seed playoffs → Play the final
 
-## Installation and Running
-
-From the folder containing main.cpp, build with a C++17 compiler. The program uses the C++ standard library.
-
-
-## Windows PowerShell with MinGW-w64
-
-g++ -std=c++17 main.cpp Menu.cpp Participants.cpp MatchFormat.cpp Tournament.cpp TournamentFile.cpp TournamentTools.cpp -o esports.exe
-.\esports.exe practice.txt
-
-
-## Linux, macOS, or WSL with g++
-g++ -std=c++17 *.cpp -o esports
-./esports practice.txt
-
-The filename is optional. With no argument, the program uses tournament.txt in the current directory. A new filename starts an empty event. Opening an existing file resumes that tournament.
-
 
 ## Five-Team Demo
 Start with a fresh practice.txt. Enter 0 to return from any submenu to the main menu.
@@ -151,3 +134,20 @@ g++ -std=c++17 tests/RankingRecordTests.cpp Participants.cpp MatchFormat.cpp Tou
 - **Hashing and ordered maps.** The participant `unordered_map` supports average constant-time lookup by ID. The match `map` visits matches in ascending ID order when writing history to a save.
 - **Ownership and lifetime.** `OwningPtr<T>` is the project's name for `std::unique_ptr<T>`. Scheduling moves ownership of a match into the map. Canceling an unplayed qualifier erases that entry and automatically destroys the match.
 - **Enumerations.** `EntryKind` identifies a player or team. `MatchKind` identifies a qualifier, elimination match, or final and lets the scorer choose between updating standings and advancing a winner.
+
+## Installation and Running
+
+From the folder containing main.cpp, build with a C++17 compiler. The program uses the C++ standard library.
+
+
+### Windows PowerShell with MinGW-w64
+
+g++ -std=c++17 main.cpp Menu.cpp Participants.cpp MatchFormat.cpp Tournament.cpp TournamentFile.cpp TournamentTools.cpp -o esports.exe
+.\esports.exe practice.txt
+
+
+### Linux, macOS, or WSL with g++
+g++ -std=c++17 *.cpp -o esports
+./esports practice.txt
+
+The filename is optional. With no argument, the program uses tournament.txt in the current directory. A new filename starts an empty event. Opening an existing file resumes that tournament.
