@@ -6,10 +6,12 @@ Both divisions include a playable five-entrant demo.
 
 ## Project Goal
 
-An organizer should be able to enter each result once, see who plays next, and resume the event between rounds. Qualifier scores establish the playoff seeds. Once playoffs begin, each score determines who advances.
-
+A user should be able to enter each result once, see who plays next, and resume the event between rounds. Qualifier scores establish the playoff seeds. Once playoffs begin, each score determines who advances.
+Player, Team, and Match details should be validated and persistent in the save file. 
+Seamless loading and backup of files through the menu should occur.
+Proper match handling through LinkedQueue should allow the user to manipulate brackets and details easily
+Automatic seeding 
 Register entrants → Schedule qualifiers → Record scores → Seed playoffs → Play the final
-
 
 ## Installation and Running
 
@@ -38,22 +40,24 @@ Start with a fresh practice.txt. Enter 0 to return from any submenu to the main 
 
 
 ## Application Architecture
-Menu and Submenu Choices
-Enter a number and press Enter. Every submenu uses 0 for Back. At the main menu, 0 means Save and Exit. Some labels change when the entrants are teams. Both versions appear below where they differ.
-Main menu choice	Numbered submenu choices
-1 Register	1 Add Solo Player · 2 Add Team · 3 Add Player to Team
-2 Search/View	1 By Participant ID / By Team ID · 2 By Name / By Team Name · 3 All Entrants / All Teams and Rosters · 4 By Match ID
-3 Update	1 Rename Participant / Rename Team · 2 Change Role or Roster Size / Change Roster Size
-4 Delete/Cancel	1 Delete Participant / Delete Team · 2 Cancel Qualifier
-5 Matches/Playoffs	1 Schedule Qualifier · 2 Score Next Match · 3 Start Playoffs · 4 View Next Match
-6 Reports	1 Standings · 2 Match History · 3 Participant History / Team History · 4 Scheduled Matches · 5 Playoff Bracket · 6 Preview Qualifier Score
-7 Files	1 Save · 2 Load/Reload · 3 Export/Backup · 4 File Status
-8 Performance	1 Run Benchmarks and Save Timing Log
-9 Demo/Seed	1 Seed Solo Division · 2 Seed Team Division
-0 Save and Exit	Writes the active tournament to its save file and closes the program.
+ Menu and Submenu Choices
 
+Enter a number and press Enter. Every submenu uses `0` for **Back**. At the main menu, `0` means **Save and Exit**. Some labels change when the entrants are teams. Both versions appear below where they differ.
 
-Preview Qualifier Score shows projected standings using a copy. Use Score Next Match to make the result official. Reloading over unsaved edits asks you to type RELOAD. Replacing a tournament that already has entrants with a demo asks for REPLACE.
+| Main menu choice | Numbered submenu choices |
+| --- | --- |
+| **1 Register** | `1` Add Solo Player · `2` Add Team · `3` Add Player to Team |
+| **2 Search/View** | `1` By Participant ID / By Team ID · `2` By Name / By Team Name · `3` All Entrants / All Teams and Rosters · `4` By Match ID |
+| **3 Update** | `1` Rename Participant / Rename Team · `2` Change Role or Roster Size / Change Roster Size |
+| **4 Delete/Cancel** | `1` Delete Participant / Delete Team · `2` Cancel Qualifier |
+| **5 Matches/Playoffs** | `1` Schedule Qualifier · `2` Score Next Match · `3` Start Playoffs · `4` View Next Match |
+| **6 Reports** | `1` Standings · `2` Match History · `3` Participant History / Team History · `4` Scheduled Matches · `5` Playoff Bracket · `6` Preview Qualifier Score |
+| **7 Files** | `1` Save · `2` Load/Reload · `3` Export/Backup · `4` File Status |
+| **8 Performance** | `1` Run Benchmarks and Save Timing Log |
+| **9 Demo/Seed** | `1` Seed Solo Division · `2` Seed Team Division |
+| **0 Save and Exit** | Writes the active tournament to its save file and closes the program. |
+
+**Preview Qualifier Score** shows projected standings using a copy. Use **Score Next Match** to make the result official. Reloading over unsaved edits asks you to type `RELOAD`. Replacing a tournament that already has entrants with a demo asks for `REPLACE`.
 
 ## Assumptions
 - Local use. One organizer uses one running instance per save file. Choose an existing, writable folder and a separate filename for each event.
@@ -69,22 +73,24 @@ Pending schedule	LinkedQueue<int> scheduledMatchIds	Each node holds a match ID. 
 Qualifier standings	BinarySearchTree<RankingRecord> rankings	Each entrant holds its own ranking record. The tree keeps a copy ordered by points, then score difference, then entrant ID.
 
 ## Persistence File Format
-Files → Save and Save and Exit write a plain-text snapshot. Files → Export/Backup writes a separate file such as practice.txt.backup. The current format uses one record per line. Fields are separated by spaces, and the writer encloses names and roles in double quotes.
-Record as written	Meaning
 
-ESPORTS 2	Required first line of a current-format save.
-PLAYER id "name" "role"	Registers a solo entrant.
-TEAM teamId "name" rosterSize	Registers a team and its declared roster size.
-MEMBER teamId playerId "name" "role"	Adds a named player to a previously registered team.
-QUALIFIER matchId leftId rightId	Schedules two registered entrants. Qualifier IDs increase and may have gaps after cancellations.
-SCORE matchId leftScore-rightScore	Finishes the next scheduled match. Its ID must match the front of the queue.
-PLAYOFFS fieldSize	Seeds the bracket from the qualifier standings and generates the opening playoff matches. Later scores generate subsequent rounds.
-# description	Optional human-readable match summary. The version 2 loader skips lines whose first token is #.
-END	Required final record.
+**Files → Save** and **Save and Exit** write a plain-text snapshot. **Files → Export/Backup** writes a separate file such as `practice.txt.backup`. The current format uses one record per line. Fields are separated by spaces, and the writer encloses names and roles in double quotes.
+
+| Record as written | Meaning |
+| --- | --- |
+| `ESPORTS 2` | Required first line of a current-format save. |
+| `PLAYER id "name" "role"` | Registers a solo entrant. |
+| `TEAM teamId "name" rosterSize` | Registers a team and its declared roster size. |
+| `MEMBER teamId playerId "name" "role"` | Adds a named player to a previously registered team. |
+| `QUALIFIER matchId leftId rightId` | Schedules two registered entrants. Qualifier IDs increase and may have gaps after cancellations. |
+| `SCORE matchId leftScore-rightScore` | Finishes the next scheduled match. Its ID must match the front of the queue. |
+| `PLAYOFFS fieldSize` | Seeds the bracket from the qualifier standings and generates the opening playoff matches. Later scores generate subsequent rounds. |
+| `# description` | Optional human-readable match summary. The version 2 loader skips lines whose first token is `#`. |
+| `END` | Required final record. |
 
 
 ## Recording a Qualifier
-In the demo, recordNextResult() reads ID 2 at the front of the queue and finds that match in the map. The match supplies opponent IDs 103 and 104. After validating the 3-1 score, the tournament updates both teams' records, replaces their entries in the standings tree, removes 2 from the queue, and stores the result inside match #2.
+In the demo,  'recordNextResult()'  reads ID 2 at the front of the queue and finds that match in the map. The match supplies opponent IDs 103 and 104. After validating the 3-1 score, the tournament updates both teams' records, replaces their entries in the standings tree, removes 2 from the queue, and stores the result inside match #2.
 
 
 ## Tournament Rules
@@ -113,19 +119,18 @@ MEMBER 103 attaches Delta to the Copper Comets. QUALIFIER 2 identifies the teams
   
 
 ## Verification and Testing
-## Ranking Tests
+### Ranking Tests
+
 Run the ranking tests from the source folder. They check integer limits and confirm that a rejected score leaves the same match available for a retry. A successful run exits silently.
 g++ -std=c++17 tests/RankingRecordTests.cpp Participants.cpp MatchFormat.cpp Tournament.cpp -o ranking-tests
 ./ranking-tests
 
 
-## Performance Benchmarks
+## Engineering Concepts Demonstrated
 
-Choose 8 Performance → 1 Run Benchmarks and Save Timing Log to measure registration, ID lookup, standings traversal, and removal for 128, 512, and 2,048 entrants. Each run appends 12 rows to performance.csv beside the tournament save.
-Engineering Concepts Demonstrated
-- Encapsulation. Team::setRosterSize() checks how many players are already named before accepting a smaller roster.
-- Inheritance and polymorphism. Player and Team share the Participant interface. The scorer calls the virtual allowsDraw() function on a Match. A qualifier (PoolPlay) accepts a tie, while Elimination and Final require a winner.
-- Templates and ordering. LinkedQueue<T> processes match IDs in first-in, first-out order. The tree uses RankingRecord::operator< when inserting records, so an in-order traversal lists the highest-ranked entrants first.
-- Hashing and ordered maps. The participant unordered_map supports average constant-time lookup by ID. The match map visits matches in ascending ID order when writing history to a save.
-- Ownership and lifetime. OwningPtr<T> is the project's name for std::unique_ptr<T>. Scheduling moves ownership of a match into the map. Canceling an unplayed qualifier erases that entry and automatically destroys the match.
-- Enumerations. EntryKind identifies a player or team. MatchKind identifies a qualifier, elimination match, or final and lets the scorer choose between updating standings and advancing a winner.
+- **Encapsulation.** `Team::setRosterSize()` checks how many players are already named before accepting a smaller roster.
+- **Inheritance and polymorphism.** `Player` and `Team` share the `Participant` interface. The scorer calls the virtual `allowsDraw()` function on a `Match`. A qualifier (`PoolPlay`) accepts a tie, while `Elimination` and `Final` require a winner.
+- **Templates and ordering.** `LinkedQueue<T>` processes match IDs in first-in, first-out order. The tree uses `RankingRecord::operator<` when inserting records, so an in-order traversal lists the highest-ranked entrants first.
+- **Hashing and ordered maps.** The participant `unordered_map` supports average constant-time lookup by ID. The match `map` visits matches in ascending ID order when writing history to a save.
+- **Ownership and lifetime.** `OwningPtr<T>` is the project's name for `std::unique_ptr<T>`. Scheduling moves ownership of a match into the map. Canceling an unplayed qualifier erases that entry and automatically destroys the match.
+- **Enumerations.** `EntryKind` identifies a player or team. `MatchKind` identifies a qualifier, elimination match, or final and lets the scorer choose between updating standings and advancing a winner.
