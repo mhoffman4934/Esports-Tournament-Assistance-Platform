@@ -102,13 +102,17 @@ In the demo,  'recordNextResult()'  reads ID 2 at the front of the queue and fin
 
 ## Saving and Loading
 Files → Save and Save and Exit write a plain-text snapshot. Files → Export/Backup writes a separate file such as practice.txt.backup. The excerpt below shows the team, roster, and score records for the demo after match #2.
+
 TEAM 103 "Copper Comets" 5
 MEMBER 103 1011 "Delta" "Flex"
+
 TEAM 104 "Quartz Kites" 5
 QUALIFIER 2 103 104
 SCORE 2 3-1
 
-MEMBER 103 attaches Delta to the Copper Comets. QUALIFIER 2 identifies the teams in match #2, and SCORE 2 records its result in left-right order. A complete save starts with ESPORTS 2 and ends with END. Loading replays the records to rebuild the rosters, schedule, standings, and playoff bracket.
+MEMBER 103 attaches Delta to the Copper Comets.
+QUALIFIER 2 identifies the teams in match #2, and SCORE 2 records its result in left-right order.
+A complete save starts with ESPORTS 2 and ends with END. Loading replays the records to rebuild the rosters, schedule, standings, and playoff bracket.
 
 
 ## Where to Find the Code
@@ -121,7 +125,9 @@ MEMBER 103 attaches Delta to the Copper Comets. QUALIFIER 2 identifies the teams
 ## Verification and Testing
 ### Ranking Tests
 
-Run the ranking tests from the source folder. They check integer limits and confirm that a rejected score leaves the same match available for a retry. A successful run exits silently.
+Run the ranking tests from the source folder. They check integer limits and confirm that a rejected score leaves the same match available for a retry. 
+A successful run exits silently.
+
 g++ -std=c++17 tests/RankingRecordTests.cpp Participants.cpp MatchFormat.cpp Tournament.cpp -o ranking-tests
 ./ranking-tests
 
