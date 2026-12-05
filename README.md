@@ -151,3 +151,7 @@ g++ -std=c++17 *.cpp -o esports
 ./esports practice.txt
 
 The filename is optional. With no argument, the program uses tournament.txt in the current directory. A new filename starts an empty event. Opening an existing file resumes that tournament.
+
+##Links
+--https://www.youtube.com/@MarcinHoffman-CS
+--www.linkedin.com/in/marcin-hoffman-935423282
